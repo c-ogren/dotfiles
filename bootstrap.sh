@@ -106,7 +106,9 @@ step "Linking ${#stow_pkgs[@]} packages with stow"
 # Directories other programs also write into. Stow replaces a directory that
 # doesn't exist yet with one symlink into the repo ("folding"), so without
 # these every app's files under e.g. ~/.local/share would end up in git.
-mkdir -p ~/.config ~/.local/bin ~/.local/share ~/.claude
+# ~/wallpaper: downloaded (animated) wallpapers stay out of git; only the
+# static wallpaper.png is linked in from the wallpaper package.
+mkdir -p ~/.config ~/.local/bin ~/.local/share ~/.claude ~/wallpaper
 stow --dir="$dotfiles" --target="$HOME" --restow "${stow_pkgs[@]}"
 
 # Firefox: link user.js and chrome/ into the existing default-release profile.

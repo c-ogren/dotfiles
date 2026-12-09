@@ -1,7 +1,7 @@
 --------------------------------------------------
 -- Laptop only (XPS 15 9560, Intel HD 630): lighter eye candy
 --------------------------------------------------
--- hyprland.lua loads this on machines with a battery, after appearance.lua.
+-- hyprland.lua loads this on laptops (see vars.lua), after appearance.lua.
 -- It turns on most of the desktop's look (machine/desktop.lua), minus what
 -- costs the 4K iGPU on every frame or isn't wanted here:
 --   - no glow: it is redrawn over the whole focused window on every update

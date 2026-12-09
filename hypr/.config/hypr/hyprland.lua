@@ -10,7 +10,7 @@
 --   binds       key and mouse bindings
 --   rules       window rules
 --   machine/    per-machine overrides, loaded last so they win:
---               laptop.lua (has a battery: lighter eye candy) or
+--               laptop.lua (laptop chassis or battery: lighter eye candy) or
 --               desktop.lua (full eye candy)
 
 require("modules.env")

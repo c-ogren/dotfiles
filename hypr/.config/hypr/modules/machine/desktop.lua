@@ -1,7 +1,7 @@
 --------------------------------------------------
 -- Desktop only (i9-9900K + RTX 5070): eye candy
 --------------------------------------------------
--- hyprland.lua loads this on machines without a battery, after
+-- hyprland.lua loads this on machines that aren't laptops (vars.lua), after
 -- appearance.lua, so it overrides the effects-off defaults there.
 -- Apply edits with `hyprctl reload`, then check `hyprctl configerrors`.
 
@@ -124,3 +124,21 @@ for _, layer in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-noti
 		ignore_alpha = 0.2,
 	})
 end
+
+--------------------------------------------------
+-- Animated wallpaper on the ultrawide (HDMI-A-1)
+--------------------------------------------------
+-- ~/wallpaper/wallpaper-animated.mp4 is rendered from the static wallpaper by
+-- animate-wallpaper.sh (scripts package) and isn't in git. mpvpaper plays it
+-- on top of swaybg from autostart.lua, so the static wallpaper shows whenever
+-- mpvpaper or the video is missing, or mpvpaper exits. The other monitor keeps
+-- the static one. The sleep lets swaybg map first, so mpvpaper stacks above it.
+-- -p pauses playback while the wallpaper is fully covered.
+
+hl.on("hyprland.start", function()
+	hl.exec_cmd(
+		'sleep 1; v="$HOME/wallpaper/wallpaper-animated.mp4"; '
+			.. 'command -v mpvpaper >/dev/null && [ -f "$v" ] && '
+			.. 'mpvpaper -p -o "no-audio loop hwdec=auto" HDMI-A-1 "$v"'
+	)
+end)

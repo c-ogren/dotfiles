@@ -15,12 +15,12 @@ zsh/.zshrc                   ->  ~/.zshrc
 
 | Area | Packages |
 |---|---|
-| Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether there's a battery, with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere) |
+| Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether the firmware reports a laptop chassis (or there's a battery), with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere), `wallpaper` (static `~/wallpaper/wallpaper.png`: the laptop's wallpaper, the desktop's fallback) |
 | Terminal / shell | `foot` (laptop), `ghostty` (desktop), `zsh`, `starship`, `tmux`, `zellij`, `bat` |
 | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
 | Dev tools | `git` (+ git-delta), `claude` (Claude Code theme), `mise`, `lazygit`, `lazydocker`, `posting` |
 | Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
-| Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder) |
+| Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder, `animate-wallpaper.sh` renders the desktop's animated wallpaper from the static one into `~/wallpaper/`, outside git) |
 | TUIs | `yazi`, `bottom`, `btop`, `cava`, `ncspot`, `cliamp`, `fastfetch`, `peaclock`, `glow` |
 
 `packages/` (package lists) and `bootstrap.sh` are not Stow packages.
@@ -47,8 +47,8 @@ yay first if needed), links every Stow package, runs `bat cache --build`, then
 checks that every listed package is installed and every tracked file is linked,
 and exits non-zero if not. Safe to re-run.
 
-- Before stowing it creates `~/.config`, `~/.local/bin`, `~/.local/share` and
-  `~/.claude` as real directories. On a fresh home Stow would otherwise turn
+- Before stowing it creates `~/.config`, `~/.local/bin`, `~/.local/share`,
+  `~/.claude` and `~/wallpaper` as real directories. On a fresh home Stow would otherwise turn
   them into symlinks into this repo, and everything apps write there would
   land in git.
 - **Firefox** is not stowed: the profile directory name is different on every
