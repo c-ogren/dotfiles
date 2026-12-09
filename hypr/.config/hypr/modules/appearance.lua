@@ -72,6 +72,9 @@ hl.config({
 		disable_splash_rendering = true,
 		-- 0.57 plays the terminal bell by default.
 		bell_sound = "none",
+		-- If hyprlock crashes, a new one started from a TTY can take over
+		-- the lock (WAYLAND_DISPLAY=wayland-1 hyprlock &) instead of a reboot.
+		allow_session_lock_restore = true,
 	},
 
 	render = {
