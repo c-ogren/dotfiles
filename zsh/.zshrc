@@ -328,14 +328,24 @@ firewall() {
             ;;
 
         setup)
-            # Idempotent: ufw skips rules that already exist
+            # The same rules on every machine. Idempotent: ufw skips rules
+            # that already exist.
             sudo ufw default deny incoming
             sudo ufw default allow outgoing
+            sudo ufw allow 22/tcp comment 'SSH'
             local net
             for net in 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12; do
                 sudo ufw allow from "$net" to any port 53317 comment 'LocalSend'
             done
+            # Waydroid: the Android container's own traffic, and its
+            # internet access routed through this machine
+            sudo ufw allow in on waydroid0 comment 'Waydroid'
+            sudo ufw route allow in on waydroid0 comment 'Waydroid'
+            sudo ufw route allow out on waydroid0 comment 'Waydroid'
+            # On Arch, `ufw enable` alone doesn't bring it back after a reboot
+            sudo systemctl enable --now ufw
             sudo ufw enable
+            echo "ufw.service at boot: $(systemctl is-enabled ufw)"
             sudo ufw status verbose
             ;;
 
