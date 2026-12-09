@@ -303,6 +303,12 @@ local function apply_highlights()
 		bold = true,
 	})
 
+	-- JSON: the theme gives object keys (@property.json) its string
+	-- colour, so keys and values read as one light blue. Keys take the
+	-- keyword orange instead: blue against orange stays distinct in the
+	-- colourblind palette. Covers jsonc too (tsconfig.json, same parser).
+	vim.api.nvim_set_hl(0, "@property.json", { link = "@keyword" })
+
 	-- Embedded terminal
 	vim.api.nvim_set_hl(0, "TerminalNormal", {
 		bg = float_bg,
@@ -854,6 +860,53 @@ require("lazy").setup({
 
 			vim.lsp.enable("ts_ls")
 
+			-- TypeScript 7 (the native compiler) ships no tsserver.js, so
+			-- ts_ls can't use it; it has its own language server instead
+			-- (`tsc --lsp`, the `tsc` config in nvim-lspconfig). Use that in
+			-- projects whose TypeScript is 7 or newer, and ts_ls elsewhere.
+			local function ts7_root(bufnr)
+				local root = vim.fs.root(bufnr, "node_modules")
+				if not root then
+					return nil
+				end
+				local f = io.open(vim.fs.joinpath(root, "node_modules/typescript/package.json"))
+				if not f then
+					return nil
+				end
+				local ok, pkg = pcall(vim.json.decode, f:read("*a"))
+				f:close()
+				local version = ok and type(pkg) == "table" and vim.version.parse(pkg.version or "")
+				if version and version.major >= 7 then
+					return root
+				end
+			end
+
+			vim.lsp.config("ts_ls", {
+				root_dir = function(bufnr, on_dir)
+					if not ts7_root(bufnr) then
+						on_dir(vim.fs.root(bufnr, { "tsconfig.json", "package.json", ".git" }))
+					end
+				end,
+			})
+
+			vim.lsp.config("tsc", {
+				-- The project's own tsc: the one on PATH is mise's
+				-- TypeScript 6, which has no language server. (Wrapping
+				-- lspconfig's own root_dir doesn't work: overriding the
+				-- config reloads lsp/tsc.lua and loses the tsc it found.)
+				cmd = function(dispatchers, config)
+					local tsc = vim.fs.joinpath(config.root_dir, "node_modules/.bin/tsc")
+					return vim.lsp.rpc.start({ tsc, "--lsp", "--stdio" }, dispatchers, { cwd = config.root_dir })
+				end,
+				root_dir = function(bufnr, on_dir)
+					local root = ts7_root(bufnr)
+					if root then
+						on_dir(root)
+					end
+				end,
+			})
+			vim.lsp.enable("tsc")
+
 			vim.lsp.config("clangd", {
 				cmd = {
 					"clangd",
@@ -1344,6 +1397,45 @@ require("lazy").setup({
 		config = function()
 			local conform = require("conform")
 
+			-- A formatter that fails (prettier on broken JSON, say) shows as
+			-- a diagnostic on the line it names, refreshed on every format and
+			-- cleared once the file formats. conform on its own notifies only
+			-- the first failure in a row, without the error, so saving a
+			-- still-broken file again said nothing.
+			local format_ns = vim.api.nvim_create_namespace("format_result")
+
+			local function show_format_result(bufnr, err)
+				if not vim.api.nvim_buf_is_valid(bufnr) then
+					return
+				end
+				-- Only a formatter's own failure; "No formatters available"
+				-- (Markdown, plain text) isn't a problem with the file.
+				local source = err and err:match("^Formatter '([^']+)'")
+				if not source then
+					vim.diagnostic.reset(format_ns, bufnr)
+					return
+				end
+				-- prettier: "SyntaxError: ... (4:1)"; rustfmt: "--> <stdin>:2:13".
+				local line, col = err:match("%((%d+):(%d+)%)")
+				if not line then
+					line, col = err:match(":(%d+):(%d+)")
+				end
+				local message = (err:gsub("^Formatter '[^']+' error: ", "")):match("[^\n]+") or err
+				message = message
+					:gsub("^%[error%]%s*", "")
+					:gsub(vim.pesc(vim.api.nvim_buf_get_name(bufnr)) .. ":%s*", "")
+					:gsub("%s*%(%d+:%d+%)$", "")
+				vim.diagnostic.set(format_ns, bufnr, {
+					{
+						lnum = line and tonumber(line) - 1 or 0,
+						col = col and tonumber(col) - 1 or 0,
+						severity = vim.diagnostic.severity.ERROR,
+						source = source,
+						message = message,
+					},
+				})
+			end
+
 			conform.setup({
 				formatters_by_ft = {
 					typescript = {
@@ -1369,6 +1461,15 @@ require("lazy").setup({
 					end,
 
 					javascriptreact = {
+						"prettier",
+					},
+
+					json = {
+						"prettier",
+					},
+
+					-- JSON with comments: tsconfig.json, .jsonc
+					jsonc = {
 						"prettier",
 					},
 
@@ -1399,17 +1500,29 @@ require("lazy").setup({
 					},
 				},
 
-				format_on_save = {
-					timeout_ms = 500,
-					lsp_format = "fallback",
-				},
+				-- A function, so every save's result reaches
+				-- show_format_result.
+				format_on_save = function(bufnr)
+					return {
+						timeout_ms = 500,
+						lsp_format = "fallback",
+					}, function(err)
+						show_format_result(bufnr, err)
+					end
+				end,
+
+				-- Failures show as diagnostics instead (above).
+				notify_on_error = false,
 			})
 
 			vim.keymap.set("n", "<leader>fm", function()
+				local bufnr = vim.api.nvim_get_current_buf()
 				conform.format({
 					async = true,
 					lsp_format = "fallback",
-				})
+				}, function(err)
+					show_format_result(bufnr, err)
+				end)
 			end, {
 				desc = "Format buffer",
 			})
