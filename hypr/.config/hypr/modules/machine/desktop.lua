@@ -132,13 +132,14 @@ end
 -- animate-wallpaper.sh (scripts package) and isn't in git. mpvpaper plays it
 -- on top of swaybg from autostart.lua, so the static wallpaper shows whenever
 -- mpvpaper or the video is missing, or mpvpaper exits. The other monitor keeps
--- the static one. The sleep lets swaybg map first, so mpvpaper stacks above it.
--- -p pauses playback while the wallpaper is fully covered.
+-- the static one. -l bottom puts mpvpaper one layer above swaybg (background)
+-- and still below windows and waybar (top layer), so the order never depends on
+-- which started first. -p pauses playback while the wallpaper is fully covered.
 
 hl.on("hyprland.start", function()
 	hl.exec_cmd(
-		'sleep 1; v="$HOME/wallpaper/wallpaper-animated.mp4"; '
+		'v="$HOME/wallpaper/wallpaper-animated.mp4"; '
 			.. 'command -v mpvpaper >/dev/null && [ -f "$v" ] && '
-			.. 'mpvpaper -p -o "no-audio loop hwdec=auto" HDMI-A-1 "$v"'
+			.. 'mpvpaper -l bottom -p -o "no-audio loop hwdec=auto" HDMI-A-1 "$v"'
 	)
 end)
