@@ -126,7 +126,7 @@ for _, layer in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-noti
 end
 
 --------------------------------------------------
--- Animated wallpaper on the ultrawide (HDMI-A-1)
+-- Animated wallpaper on the 3440x1440 ultrawide
 --------------------------------------------------
 -- ~/wallpaper/wallpaper-animated.mp4 is rendered from the static wallpaper by
 -- animate-wallpaper.sh (scripts package) and isn't in git. mpvpaper plays it
@@ -135,11 +135,14 @@ end
 -- the static one. -l bottom puts mpvpaper one layer above swaybg (background)
 -- and still below windows and waybar (top layer), so the order never depends on
 -- which started first. -p pauses playback while the wallpaper is fully covered.
+-- The output is looked up by size, since its connector name (HDMI-A-1, DP-1, ...)
+-- changes with the port it's plugged into; with no 3440x1440 monitor, nothing runs.
 
 hl.on("hyprland.start", function()
 	hl.exec_cmd(
 		'v="$HOME/wallpaper/wallpaper-animated.mp4"; '
-			.. 'command -v mpvpaper >/dev/null && [ -f "$v" ] && '
-			.. 'mpvpaper -l bottom -p -o "no-audio loop hwdec=auto" HDMI-A-1 "$v"'
+			.. "out=$(hyprctl monitors -j | jq -r '.[] | select(.width == 3440 and .height == 1440) | .name' | head -n1); "
+			.. 'command -v mpvpaper >/dev/null && [ -f "$v" ] && [ -n "$out" ] && '
+			.. 'mpvpaper -l bottom -p -o "no-audio loop hwdec=auto" "$out" "$v"'
 	)
 end)
