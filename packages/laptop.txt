@@ -1,7 +1,9 @@
 # XPS 15 9560: i7-7700HQ (Intel HD 630) + GTX 1050, NVIDIA normally off via
 # envycontrol (README › System setup).
 
-# Intel iGPU, thermals, Wi-Fi
+# Intel iGPU, thermals, Wi-Fi. intel-media-driver: hardware video decoding
+# (VA-API) for Firefox; the HD 630 decodes H.264, HEVC and VP9, not AV1.
+intel-media-driver
 iwd
 thermald
 vulkan-intel
