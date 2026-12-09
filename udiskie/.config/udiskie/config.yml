@@ -5,8 +5,9 @@ program_options:
   notify: true
   tray: auto
   menu: flat
-  # Opened from the tray / "Browse" notification action.
-  file_manager: ghostty -e yazi
+  # Opened from the tray / "Browse" notification action. udiskie appends the
+  # mount path ($1); Hyprland sets $TERMINAL per machine (hypr modules/env.lua).
+  file_manager: sh -c '"${TERMINAL:-ghostty}" -e yazi "$1"' sh
 
 notifications:
   timeout: 4

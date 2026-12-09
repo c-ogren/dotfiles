@@ -274,6 +274,6 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), {
 -- TUI monitors
 --------------------------------------------------
 
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(terminal .. " --class=sysmonitor -e btm"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(terminal .. " " .. vars.terminal_class_flag .. "=sysmonitor -e btm"))
 
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(terminal .. " --class=sysmonitor -e cava"))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(terminal .. " " .. vars.terminal_class_flag .. "=sysmonitor -e cava"))

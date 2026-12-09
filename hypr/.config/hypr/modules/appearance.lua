@@ -24,9 +24,8 @@ hl.config({
 		resize_on_border = true,
 	},
 
-	-- Effects are off: the laptop renders 4K on an Intel HD 630, so every
-	-- per-window shader pass costs responsiveness. machine/desktop.lua turns
-	-- them on for the desktop.
+	-- Effects are off here. machine/desktop.lua turns them all on;
+	-- machine/laptop.lua turns on a lighter set for its 4K Intel HD 630.
 	decoration = {
 		rounding = 0,
 		active_opacity = 1.0,

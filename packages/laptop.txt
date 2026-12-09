@@ -13,3 +13,9 @@ envycontrol
 nvidia-580xx-dkms
 nvidia-580xx-utils
 lib32-nvidia-580xx-utils
+
+# Terminal: foot draws on the CPU, so it shows keystrokes much sooner than
+# Ghostty on the 4K iGPU. The desktop keeps Ghostty (common.txt).
+# xdg-terminal-exec makes GLib apps use it too (foot/.config/xdg-terminals.list).
+foot
+xdg-terminal-exec

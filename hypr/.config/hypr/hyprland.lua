@@ -1,7 +1,8 @@
 -- Hyprland 0.57.0 configuration
 --
 -- Entry point; everything lives in modules/ (paths are relative to this file).
---   vars        shared values (mod key, terminal, launcher, wallpaper)
+--   vars        shared values (which machine, its terminal, mod key, launcher,
+--               wallpaper)
 --   env         environment variables
 --   monitors    monitor layout
 --   appearance  general/decoration/input/misc/layout options
@@ -9,7 +10,8 @@
 --   binds       key and mouse bindings
 --   rules       window rules
 --   machine/    per-machine overrides, loaded last so they win:
---               laptop.lua (has a battery) or desktop.lua (eye candy)
+--               laptop.lua (has a battery: lighter eye candy) or
+--               desktop.lua (full eye candy)
 
 require("modules.env")
 require("modules.monitors")
@@ -18,14 +20,4 @@ require("modules.autostart")
 require("modules.binds")
 require("modules.rules")
 
-local function has_battery()
-	local handle = io.popen("ls -d /sys/class/power_supply/BAT* 2>/dev/null")
-	if not handle then
-		return false
-	end
-	local found = handle:read("*l") ~= nil
-	handle:close()
-	return found
-end
-
-require(has_battery() and "modules.machine.laptop" or "modules.machine.desktop")
+require("modules.machine." .. require("modules.vars").machine)

@@ -1,0 +1,6 @@
+# Terminals for xdg-terminal-exec, in order of preference. GLib apps (Firefox,
+# Thunar, ...) use it to run "Terminal=true" apps, e.g. nvim for text files.
+# xdg-terminal-exec is only installed on the laptop (packages/laptop.txt); on
+# the desktop this file is unused and GLib falls back to Ghostty by itself.
+foot.desktop
+com.mitchellh.ghostty.desktop

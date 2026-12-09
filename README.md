@@ -16,7 +16,7 @@ zsh/.zshrc                   ->  ~/.zshrc
 | Area | Packages |
 |---|---|
 | Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether there's a battery, with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere) |
-| Terminal / shell | `ghostty`, `zsh`, `starship`, `tmux`, `zellij`, `bat` |
+| Terminal / shell | `foot` (laptop), `ghostty` (desktop), `zsh`, `starship`, `tmux`, `zellij`, `bat` |
 | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
 | Dev tools | `git` (+ git-delta), `claude` (Claude Code theme), `mise`, `lazygit`, `lazydocker`, `posting` |
 | Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
@@ -135,7 +135,7 @@ Not exhaustive, but what the configs call out to:
 - **Desktop:** hyprland, hyprlock, hypridle, waybar, rofi, swaybg, swaync, udiskie, pamixer,
   brightnessctl, grim, slurp, wf-recorder, libnotify, wl-clipboard, pavucontrol, Bibata-Modern-Ice
   cursor, Papirus-Dark icons, JetBrainsMono Nerd Font
-- **Apps:** ghostty, neovim (0.11+), tmux, zellij, yazi, imv, zathura, btm,
+- **Apps:** ghostty (desktop), foot (laptop), neovim (0.11+), tmux, zellij, yazi, imv, zathura, btm,
   cava, ncspot, cliamp, lazygit, lazydocker, posting, fastfetch, peaclock, glow
 - **Neovim tooling:** node/pnpm/prettier/typescript/typescript-language-server
   via `mise`, clangd, clang-format, rustup (rust-analyzer, rustfmt, clippy),
@@ -153,12 +153,12 @@ rules below.
 - **Blue** = primary / active / added. **Yellow–gold** = warning / changed /
   attention. **Salmon** = error / deleted. **Cyan** = secondary accent.
 - Diffs and git signs: add = blue `+`, change = yellow `~`, delete = salmon `_`.
-- Ghostty remaps ANSI green (`color2`) to blue, so terminal programs follow
+- foot and Ghostty remap ANSI green (`color2`) to blue, so terminal programs follow
   the same rule automatically.
 
 ### GitHub Dark
 
-Used by: ghostty, nvim, rofi, cava, ncspot, zellij, fastfetch, peaclock,
+Used by: foot, ghostty, nvim, rofi, cava, ncspot, zellij, fastfetch, peaclock,
 Hyprland borders, eza, bat and git-delta (`bat/.config/bat/themes/github-dark-deutan.tmTheme`),
 posting, glow (`glow/.config/glow/github-dark-deutan.json`, selected via `$GLOW_STYLE`),
 Claude Code (`claude/.claude/themes/github-dark-colorblind.json`, selected via `/theme`),
