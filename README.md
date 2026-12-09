@@ -20,7 +20,7 @@ zsh/.zshrc                   ->  ~/.zshrc
 | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
 | Dev tools | `git` (+ git-delta), `claude` (Claude Code theme), `mise`, `lazygit`, `lazydocker`, `posting` |
 | Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
-| Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder, `animate-wallpaper.sh` renders the desktop's animated wallpaper from the static one into `~/wallpaper/`, outside git) |
+| Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder) |
 | TUIs | `yazi`, `bottom`, `btop`, `cava`, `ncspot`, `cliamp`, `fastfetch`, `peaclock`, `glow` |
 
 `packages/` (package lists) and `bootstrap.sh` are not Stow packages.

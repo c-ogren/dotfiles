@@ -5,6 +5,6 @@ nvidia-open
 nvidia-utils
 lib32-nvidia-utils
 
-# Animated wallpaper on the ultrawide (AUR); the video is rendered by
-# scripts/.local/bin/animate-wallpaper.sh. swaybg stays underneath as the fallback.
+# Plays an optional animated wallpaper on the ultrawide (AUR); see the hook in
+# hypr/.../machine/desktop.lua. swaybg stays underneath as the fallback.
 mpvpaper

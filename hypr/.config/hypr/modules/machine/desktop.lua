@@ -128,13 +128,13 @@ end
 --------------------------------------------------
 -- Animated wallpaper on the 3440x1440 ultrawide
 --------------------------------------------------
--- ~/wallpaper/wallpaper-animated.mp4 is rendered from the static wallpaper by
--- animate-wallpaper.sh (scripts package) and isn't in git. mpvpaper plays it
--- on top of swaybg from autostart.lua, so the static wallpaper shows whenever
--- mpvpaper or the video is missing, or mpvpaper exits. The other monitor keeps
+-- Optional: save a video as ~/wallpaper/wallpaper-animated.mp4 (not in git) and
+-- mpvpaper plays it at login on top of swaybg from autostart.lua. Without the
+-- file, or if mpvpaper exits, the static wallpaper shows. The other monitor keeps
 -- the static one. -l bottom puts mpvpaper one layer above swaybg (background)
 -- and still below windows and waybar (top layer), so the order never depends on
 -- which started first. -p pauses playback while the wallpaper is fully covered.
+-- panscan=1.0 crops a 16:9 video to fill the 21:9 screen instead of leaving bars.
 -- The output is looked up by size, since its connector name (HDMI-A-1, DP-1, ...)
 -- changes with the port it's plugged into; with no 3440x1440 monitor, nothing runs.
 
@@ -143,6 +143,6 @@ hl.on("hyprland.start", function()
 		'v="$HOME/wallpaper/wallpaper-animated.mp4"; '
 			.. "out=$(hyprctl monitors -j | jq -r '.[] | select(.width == 3440 and .height == 1440) | .name' | head -n1); "
 			.. 'command -v mpvpaper >/dev/null && [ -f "$v" ] && [ -n "$out" ] && '
-			.. 'mpvpaper -l bottom -p -o "no-audio loop hwdec=auto" "$out" "$v"'
+			.. 'mpvpaper -l bottom -p -o "no-audio loop hwdec=auto panscan=1.0" "$out" "$v"'
 	)
 end)
