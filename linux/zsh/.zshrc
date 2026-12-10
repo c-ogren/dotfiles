@@ -186,7 +186,12 @@ alias path='print -l ${(s.:.)PATH}'
 alias history='fc -lfD'
 
 alias zj='zellij'
-alias ff='clear && fastfetch && read -rsk1'
+# fastfetch: the shared config (common/fastfetch) shows each OS's own logo;
+# on Linux, plain `fastfetch` shows the face instead.
+alias fastfetch='fastfetch --logo ~/.config/fastfetch/logo-face-small.txt --logo-type file-raw'
+# ff: a medium Arch logo (logo-arch.txt), its 10 rows level with the 10 info
+# rows (padding-top 4). `command` skips the face alias above.
+alias ff='clear && command fastfetch --logo ~/.config/fastfetch/logo-arch.txt --logo-type file --logo-padding-top 4 --logo-color-1 "#79c0ff" && read -rsk1'
 
 alias sshsafe='TERM=xterm-256color ssh -o "IdentitiesOnly=yes" -o "PubkeyAuthentication=yes" -o "PasswordAuthentication=no"'
 
