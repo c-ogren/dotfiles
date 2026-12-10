@@ -99,12 +99,64 @@ for dir in "$here"/*/; do
 done
 stow_count=$((${#common_pkgs[@]} + ${#linux_pkgs[@]}))
 
+# Files the move to common/ + linux/ left behind: git only moves tracked
+# files, so ignored app state (logins, history, generated shaders) stays in
+# the old <repo>/<pkg>/ folders, and the old links into them keep working.
+# Move it into the package's new folder (never overwriting), into whichever
+# of common/<pkg> and linux/<pkg> already has its directory, and drop the
+# emptied old folders, so the link cleanup below sees those links as broken.
+find_leftovers() {
+	leftovers=()
+	local dir pkg
+	for dir in "$dotfiles"/*/; do
+		pkg=$(basename "$dir")
+		case $pkg in common | linux | macos | windows) continue ;; esac
+		[[ -d $dotfiles/common/$pkg || -d $here/$pkg ]] || continue
+		[[ -z $(git -C "$dotfiles" ls-files -- "$pkg") ]] || continue
+		leftovers+=("$pkg")
+	done
+}
+migrate_leftovers() {
+	local pkg file rel dest cand
+	for pkg in "${leftovers[@]}"; do
+		while IFS= read -r -d '' file; do
+			rel=${file#"$dotfiles/$pkg/"}
+			dest=
+			for cand in "$dotfiles/common/$pkg" "$here/$pkg"; do
+				[[ -d $cand ]] || continue
+				[[ -n $dest ]] || dest=$cand
+				if [[ -d $cand/$(dirname -- "$rel") ]]; then dest=$cand; break; fi
+			done
+			if [[ -e $dest/$rel || -L $dest/$rel ]]; then
+				warn "not moved, $dest/$rel already exists: $file"
+				continue
+			fi
+			mkdir -p -- "$dest/$(dirname -- "$rel")"
+			mv -- "$file" "$dest/$rel"
+		done < <(find "$dotfiles/$pkg" \( -type f -o -type l \) -print0)
+		find "$dotfiles/$pkg" -depth -type d -empty -delete
+		if [[ -e $dotfiles/$pkg ]]; then warn "$dotfiles/$pkg isn't empty (see above, or a socket); check it by hand"; fi
+	done
+}
+find_leftovers
+if ((${#leftovers[@]} && !dry_run)); then
+	step "Moving files left in the old layout: ${leftovers[*]}"
+	migrate_leftovers
+fi
+
 # Links made before the move to common/ + linux/ point at <repo>/<pkg>/...,
 # which no longer exists. Stow won't replace links it doesn't own, so clear
 # those first. Only broken links that point into this repo are touched.
-mapfile -t stale < <(find "$HOME" -maxdepth 4 -xtype l -lname "*${dotfiles##*/}/*" 2>/dev/null)
+# Depth 5 reaches Firefox's links in ~/.config/mozilla/firefox/<profile>/.
+mapfile -t stale < <(find "$HOME" -maxdepth 5 -xtype l -lname "*${dotfiles##*/}/*" 2>/dev/null)
 
 if ((dry_run)); then
+	if ((${#leftovers[@]})); then
+		step "Files left in the old layout (moved on a real run; links into them are then replaced)"
+		for pkg in "${leftovers[@]}"; do
+			printf '%s: %s files\n' "$pkg" "$(find "$dotfiles/$pkg" \( -type f -o -type l \) | wc -l)"
+		done
+	fi
 	step "Broken links into the repo (removed on a real run)"
 	((${#stale[@]})) && printf '%s\n' "${stale[@]}"
 	step "Links stow would add (simulated; nothing listed = all in place)"
