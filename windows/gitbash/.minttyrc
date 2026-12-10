@@ -1,0 +1,43 @@
+# mintty: the window the Start Menu "Git Bash" shortcut opens (Windows
+# Terminal's Git Bash profile has its own settings). Linked to ~/.minttyrc by
+# windows/install.ps1. Takes effect in new windows.
+
+# Nerd Font, Mono variant: every icon fits one cell, so eza and the prompt
+# line up. "NL" = no ligatures, like Windows Terminal.
+Font=JetBrainsMonoNL NFM
+FontHeight=12
+BoldAsFont=yes
+Locale=en_US
+Charset=UTF-8
+Term=xterm-256color
+
+Columns=120
+Rows=32
+ScrollbackLines=10000
+CursorType=block
+Padding=6
+
+# GitHub Dark Deutan, like Windows Terminal, but on pure black instead of
+# #0d1117 so Git Bash is easy to tell apart from PowerShell. ANSI green is
+# remapped to blue (deutan rule: never red vs green alone).
+BackgroundColour=0,0,0
+ForegroundColour=201,209,217
+CursorColour=88,166,255
+HighlightBackgroundColour=31,111,235
+HighlightForegroundColour=255,255,255
+Black=22,27,34
+Red=255,123,114
+Green=88,166,255
+Yellow=210,153,34
+Blue=31,111,235
+Magenta=188,140,255
+Cyan=57,197,207
+White=118,131,144
+BoldBlack=72,79,88
+BoldRed=255,161,152
+BoldGreen=121,192,255
+BoldYellow=227,179,65
+BoldBlue=88,166,255
+BoldMagenta=210,168,255
+BoldCyan=86,180,233
+BoldWhite=255,255,255

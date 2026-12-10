@@ -45,6 +45,7 @@ $links = [ordered]@{
     'windows/gitbash/.bashrc'                            = "$HOME\.bashrc"
     'windows/gitbash/.bash_profile'                      = "$HOME\.bash_profile"
     'windows/gitbash/.config/gitbash'                    = "$HOME\.config\gitbash"
+    'windows/gitbash/.minttyrc'                          = "$HOME\.minttyrc"   # Start Menu Git Bash window
     'windows/claude/.claude/CLAUDE.md'                   = "$HOME\.claude\CLAUDE.md"
 }
 
