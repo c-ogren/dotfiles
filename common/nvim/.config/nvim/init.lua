@@ -462,7 +462,13 @@ vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to system clip
 --------------------------------------------------
 
 vim.keymap.set("n", "<leader>tt", function()
-	vim.cmd("botright 10split | terminal")
+	-- Windows: 'shell' stays cmd.exe (the compile-and-run commands
+	-- below rely on its quoting), but the terminal itself is PowerShell.
+	if vim.fn.has("win32") == 1 and vim.fn.executable("pwsh") == 1 then
+		vim.cmd("botright 10split | terminal pwsh -NoLogo")
+	else
+		vim.cmd("botright 10split | terminal")
+	end
 	vim.cmd("startinsert")
 end, {
 	desc = "Open terminal at bottom",
@@ -543,6 +549,12 @@ vim.g.rustaceanvim = {
 	},
 }
 
+-- Path for a compiled binary. Windows only runs files with an
+-- executable extension, and clang/rustc `-o name` adds none there.
+local function exe_path(base)
+	return vim.fn.has("win32") == 1 and base .. ".exe" or base
+end
+
 -- Name of the Cargo binary a file belongs to: the bin whose
 -- entry file it is, else the bin with the deepest folder
 -- holding it (src/bin/foo/util.rs -> foo, src/util.rs -> the
@@ -618,7 +630,7 @@ vim.api.nvim_create_autocmd("FileType", {
 				end
 			else
 				local file = vim.fn.expand("%:p")
-				local output = vim.fn.expand("%:p:r")
+				local output = exe_path(vim.fn.expand("%:p:r"))
 
 				cmd = "rustc -g "
 					.. vim.fn.shellescape(file)
@@ -687,7 +699,7 @@ vim.api.nvim_create_autocmd("FileType", {
 			vim.cmd("write")
 
 			local file = vim.fn.expand("%:p")
-			local output = vim.fn.expand("%:p:r")
+			local output = exe_path(vim.fn.expand("%:p:r"))
 
 			-- clang matches clangd's diagnostics; fall back to
 			-- gcc where clang isn't installed.

@@ -1,0 +1,18 @@
+# Linux. Identity, delta and merge settings are shared:
+# common/git/.config/git/common.gitconfig.
+[include]
+	path = ~/.config/git/common.gitconfig
+
+# git-delta pager. Falls back to less / plain output where delta isn't
+# installed.
+[core]
+	pager = "command -v delta >/dev/null && exec delta || exec less"
+[interactive]
+	diffFilter = "command -v delta >/dev/null && exec delta --color-only || exec cat"
+
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential

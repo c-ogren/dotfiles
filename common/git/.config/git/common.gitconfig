@@ -1,21 +1,23 @@
+# Shared by every OS. Each OS's ~/.gitconfig includes this file
+# (linux/git, macos/git, windows/git) and adds its own pager and
+# credential settings after the include, so those win.
+
 [user]
 	email = curtis.ogren@proton.me
 	name = curtis ogren
 
-# git-delta pager, deutan-friendly: add = blue, delete = salmon.
-# Falls back to less / plain output where delta isn't installed.
-[core]
-	pager = "command -v delta >/dev/null && exec delta || exec less"
-[interactive]
-	diffFilter = "command -v delta >/dev/null && exec delta --color-only || exec cat"
 [merge]
 	conflictStyle = zdiff3
 
+[init]
+	defaultBranch = main
+
+# git-delta, deutan-friendly: add = blue, delete = salmon.
 [delta]
 	navigate = true              # n / N jump between files
 	line-numbers = true
 	hyperlinks = true
-	# Custom bat theme; needs `bat cache --build` (see bat package).
+	# Custom bat theme; needs `bat cache --build` (see common/bat).
 	syntax-theme = github-dark-deutan
 
 	plus-style = syntax "#0f2a4a"
@@ -38,11 +40,3 @@
 	hunk-header-decoration-style = "#30363d" box
 	hunk-header-line-number-style = "#bc8cff"
 	commit-decoration-style = "#e3b341" box
-[credential "https://github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
-[init]
-	defaultBranch = main

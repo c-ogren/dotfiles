@@ -19,23 +19,23 @@
 *.pem
 
 # peaclock specific
-peaclock/.peaclock/history/
+linux/peaclock/.peaclock/history/
 
 # cava specific (cava regenerates its stock shaders and example themes on launch)
-cava/.config/cava/shaders/
-cava/.config/cava/themes/
+linux/cava/.config/cava/shaders/
+linux/cava/.config/cava/themes/
 
 
 # gitk writes its window/UI state here
-git/.config/git/gitk
+common/git/.config/git/gitk
 
 # posting: only themes are tracked; anything else it writes to its data dir is state
-posting/.local/share/posting/*
-!posting/.local/share/posting/themes/
+linux/posting/.local/share/posting/*
+!linux/posting/.local/share/posting/themes/
 
 # cliamp: only the example config + themes are tracked. config.toml holds the
 # Spotify client_id and spotify_credentials.json the OAuth tokens; history,
 # resume, socket and log are state.
-cliamp/.config/cliamp/*
-!cliamp/.config/cliamp/config.example.toml
-!cliamp/.config/cliamp/themes/
+linux/cliamp/.config/cliamp/*
+!linux/cliamp/.config/cliamp/config.example.toml
+!linux/cliamp/.config/cliamp/themes/

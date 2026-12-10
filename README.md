@@ -1,52 +1,80 @@
 # dotfiles
 
-Personal dotfiles for an Arch Linux + Hyprland (Wayland) desktop, managed with
-[GNU Stow](https://www.gnu.org/software/stow/). Everything is themed around a
-GitHub Dark look, tuned to be **deutan (red–green colour-blind) friendly**.
+Personal dotfiles for an Arch Linux + Hyprland (Wayland) desktop and laptop, a
+Windows PC, and (eventually) a Mac. Everything is themed around a GitHub Dark
+look, tuned to be **deutan (red–green colour-blind) friendly**.
 
 ## Layout
 
-Each top-level directory is a Stow package whose contents mirror `$HOME`:
+```
+common/    every OS     nvim starship git bat glow lazygit mise fastfetch claude
+linux/     Arch         hypr waybar rofi foot ghostty zsh tmux zellij ...
+                        + bootstrap.sh, packages/ (Arch package lists)
+macos/     skeleton     git + install.sh
+windows/   Windows PC   powershell gitbash git claude + install.ps1
+```
+
+Inside `common/`, `linux/` and `macos/`, every directory is a
+[GNU Stow](https://www.gnu.org/software/stow/) package whose contents mirror
+`$HOME`:
 
 ```
-nvim/.config/nvim/init.lua   ->  ~/.config/nvim/init.lua
-zsh/.zshrc                   ->  ~/.zshrc
+common/nvim/.config/nvim/init.lua   ->  ~/.config/nvim/init.lua
+linux/zsh/.zshrc                    ->  ~/.zshrc
 ```
 
-| Area | Packages |
-|---|---|
-| Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether the firmware reports a laptop chassis (or there's a battery), with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere), `wallpaper` (static `~/wallpaper/wallpaper.png`: the laptop's wallpaper, the desktop's fallback) |
-| Terminal / shell | `foot` in server mode (laptop), `ghostty` (desktop), `zsh`, `starship`, `tmux`, `zellij`, `bat` |
-| Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
-| Dev tools | `git` (+ git-delta), `claude` (Claude Code theme), `mise`, `lazygit`, `lazydocker`, `posting` |
-| Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
-| Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder) |
-| TUIs | `yazi`, `bottom`, `btop`, `cava`, `ncspot`, `cliamp`, `fastfetch`, `peaclock`, `glow` |
+Windows keeps config in `%APPDATA%`, `%LOCALAPPDATA%` and `Documents` rather
+than `~/.config`, so `windows/install.ps1` links each file from an explicit
+table instead of using Stow. It links the `common/` packages Windows uses plus
+everything in `windows/`.
 
-`packages/` (package lists) and `bootstrap.sh` are not Stow packages.
+**Where a config goes:** `common/` if the same file works on every OS, the
+OS folder otherwise. When only part of a config is shared, the shared part
+lives in `common/` and each OS includes it. Git does this:
+`common/git/.config/git/common.gitconfig` holds identity, delta and merge
+settings, and `linux/git/.gitconfig`, `macos/git/.gitconfig` and
+`windows/git/.gitconfig` include it and add their own pager and credential
+helper. OS checks that are small enough stay inline (`has("win32")` in
+`common/nvim`).
+
+| OS | Area | Packages |
+|---|---|---|
+| all | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
+| all | Shell / dev tools | `starship`, `git` (+ git-delta), `bat`, `glow`, `lazygit`, `mise`, `fastfetch`, `claude` (Claude Code theme) |
+| Linux | Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether the firmware reports a laptop chassis (or there's a battery), with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere), `wallpaper` (static `~/wallpaper/wallpaper.png`: the laptop's wallpaper, the desktop's fallback) |
+| Linux | Terminal / shell | `foot` in server mode (laptop), `ghostty` (desktop), `zsh`, `tmux`, `zellij` |
+| Linux | Dev tools | `git` (pager, gh credentials), `claude` (`CLAUDE.md`), `lazydocker`, `posting` |
+| Linux | Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
+| Linux | Scripts | `scripts` (`~/.local/bin`: `grim-video.sh` screen recorder) |
+| Linux | TUIs | `yazi`, `bottom`, `btop`, `cava`, `ncspot`, `cliamp`, `peaclock` |
+| Windows | Shells | `powershell` (PowerShell 7 profile), `gitbash` (`.bashrc`, `.bash_profile`, colored prompt) |
+| Windows | Dev tools | `git` (delta, fsmonitor, Windows OpenSSH, Git Credential Manager), `claude` (`CLAUDE.md`) |
 
 ## Install
 
-The repo is expected at `~/dotfiles` (Stow's default target is the parent
-directory, i.e. `$HOME`).
+The repo is expected at `~/dotfiles` on every OS.
 
-### New machine
+### Linux (Arch)
 
-Do the "Every machine" part of [System setup](#system-setup-outside-stow)
+Do the "Every machine" part of [Linux system setup](#linux-system-setup-outside-stow)
 first (multilib, `!debug`, the tui-tools repo), then:
 
 ```sh
 cd ~/dotfiles
-./bootstrap.sh --dry-run desktop   # preview; changes nothing
-./bootstrap.sh desktop             # or: laptop
+linux/bootstrap.sh --dry-run desktop   # preview; changes nothing
+linux/bootstrap.sh desktop             # or: laptop
 ```
 
-It installs `packages/common.txt` plus `packages/<laptop|desktop>.txt`
+It installs `linux/packages/common.txt` plus `linux/packages/<laptop|desktop>.txt`
 (official-repo packages with pacman, the rest from the AUR with yay, building
-yay first if needed), links every Stow package, runs `bat cache --build`, then
-checks that every listed package is installed and every tracked file is linked,
-and exits non-zero if not. Safe to re-run.
+yay first if needed), links every Stow package in `common/` and `linux/`, runs
+`bat cache --build`, then checks that every listed package is installed and
+every tracked file is linked, and exits non-zero if not. Safe to re-run.
 
+- **Coming from the old one-level layout** (`~/dotfiles/<pkg>/`): links made
+  then point at paths that no longer exist. `bootstrap.sh` removes broken
+  links into the repo before stowing (`--dry-run` lists them), so just pull
+  and re-run it.
 - Before stowing it creates `~/.config`, `~/.local/bin`, `~/.local/share`,
   `~/.claude` and `~/wallpaper` as real directories. On a fresh home Stow would otherwise turn
   them into symlinks into this repo, and everything apps write there would
@@ -55,18 +83,19 @@ and exits non-zero if not. Safe to re-run.
   install. Start Firefox once, then rerun the script. It links `user.js` and
   `chrome/` into the `*.default-release` profile.
 
-**Keeping the lists current:** `./bootstrap.sh --dry-run laptop` on an
+**Keeping the lists current:** `linux/bootstrap.sh --dry-run laptop` on an
 existing machine lists packages that are explicitly installed but in no list,
 and listed packages that aren't installed. Hardware-specific packages go in
 `laptop.txt` / `desktop.txt`, everything else in `common.txt`.
 
-### Individual packages
+#### Individual packages
 
 ```sh
 cd ~/dotfiles
-stow zsh nvim hypr waybar   # link individual packages
-stow -D wofi                # unlink a package before deleting it
-bat cache --build           # register the custom bat theme (bat + delta use it)
+stow -d common -t ~ nvim starship    # link shared packages
+stow -d linux -t ~ zsh hypr waybar   # link Linux packages
+stow -d linux -t ~ -D wofi           # unlink a package before deleting it
+bat cache --build                    # register the custom bat theme (bat + delta use it)
 ```
 
 Note: Stow "folds" directories, so e.g. `~/.config/nvim` is a single symlink
@@ -75,11 +104,52 @@ runtime state is kept out of git via `.gitignore` (ncspot `userstate.cbor`,
 peaclock history, cava's regenerated shaders, gitk's UI state, cliamp's
 history/resume/socket).
 
-### System setup (outside Stow)
+### Windows
+
+Needs Developer Mode (Settings › System › For developers) for file symlinks,
+and Git. Then, in PowerShell 7:
+
+```powershell
+git clone https://github.com/c-ogren/dotfiles.git ~/dotfiles
+~/dotfiles/windows/install.ps1 -DryRun   # preview; changes nothing
+~/dotfiles/windows/install.ps1
+```
+
+It links every entry in its table (folders as junctions, files as symlinks),
+moves any real file already in the way to `<name>.pre-dotfiles`, runs
+`bat cache --build`, then reads every link back and exits non-zero if one is
+wrong. Safe to re-run.
+
+Tools the configs expect (winget unless noted): Git, PowerShell 7, Neovim,
+starship, eza, bat, git-delta, ripgrep, fzf, zoxide, fd (scoop), lazygit,
+glow, fastfetch, mise (node, pnpm, prettier, typescript via
+`common/mise`), LLVM/clang (scoop), rustup, and the PSFzf module
+(`Install-Module PSFzf`). Windows Terminal uses JetBrainsMonoNL Nerd Font and
+the "GitHub Dark Deutan" scheme.
+
+**Git Bash prompt** (`windows/gitbash/.config/gitbash/prompt.sh`): pure bash
+in the GitHub Dark Dimmed palette, no programs started per prompt.
+
+```sh
+prompt-style                 # list styles with a live preview of each
+prompt-style powerline       # dimmed | powerline | classic | minimal | starship
+prompt-toggle time           # also: host, dirty (runs git), newline
+prompt-depth 2               # path components shown (0 = whole path)
+prompt-reset
+```
+
+Choices are saved in `~/.local/state/gitbash/prompt`. To recolor, set
+`PROMPT_COLOR_*` (`"r;g;b"`) in `.bashrc` before `prompt.sh` is sourced.
+
+### macOS
+
+Skeleton only; see `macos/README.md`. `macos/install.sh` stows `common/` and
+`macos/` (`brew install stow` first).
+### Linux system setup (outside Stow)
 
 Changes under `/etc` that Stow doesn't manage; redo them on a fresh install.
 
-**Every machine, before `bootstrap.sh`:**
+**Every machine, before `linux/bootstrap.sh`:**
 
 - `[multilib]` uncommented in `/etc/pacman.conf` (the `lib32-*` NVIDIA packages).
 - `!debug` in `OPTIONS` in `/etc/makepkg.conf`, so AUR builds (yay included)
@@ -89,10 +159,10 @@ Changes under `/etc` that Stow doesn't manage; redo them on a fresh install.
   [tui-tools]
   Server = https://pkgs.tui.tools/arch/$arch
   ```
-  and its signing key trusted. `packages/tui-tools.asc` is the public key
+  and its signing key trusted. `linux/packages/tui-tools.asc` is the public key
   exported from the laptop's pacman keyring:
   ```sh
-  sudo pacman-key --add packages/tui-tools.asc
+  sudo pacman-key --add linux/packages/tui-tools.asc
   sudo pacman-key --lsign-key 767CFB337B01F32FFC073F3F389120B277E4FB44
   ```
 
@@ -159,11 +229,11 @@ rules below.
 ### GitHub Dark
 
 Used by: foot, ghostty, nvim, rofi, cava, ncspot, zellij, fastfetch, peaclock,
-Hyprland borders, eza, bat and git-delta (`bat/.config/bat/themes/github-dark-deutan.tmTheme`),
-posting, glow (`glow/.config/glow/github-dark-deutan.json`, selected via `$GLOW_STYLE`),
-Claude Code (`claude/.claude/themes/github-dark-colorblind.json`, selected via `/theme`),
-btop (`btop/.config/btop/themes/github-dark-colorblind.theme`),
-cliamp (`cliamp/.config/cliamp/themes/github-dark-colorblind.toml`; its "green" slot is cyan).
+Hyprland borders, eza, bat and git-delta (`common/bat/.config/bat/themes/github-dark-deutan.tmTheme`),
+posting, glow (`common/glow/.config/glow/github-dark-deutan.json`, selected via `$GLOW_STYLE`),
+Claude Code (`common/claude/.claude/themes/github-dark-colorblind.json`, selected via `/theme`),
+btop (`linux/btop/.config/btop/themes/github-dark-colorblind.theme`),
+cliamp (`linux/cliamp/.config/cliamp/themes/github-dark-colorblind.toml`; its "green" slot is cyan).
 
 | Role | Hex |
 |---|---|
@@ -193,7 +263,8 @@ cliamp (`cliamp/.config/cliamp/themes/github-dark-colorblind.toml`; its "green" 
 ### GitHub Dark Dimmed
 
 Used by: tmux, starship, lazygit, lazydocker, bottom, waybar, zsh syntax
-highlighting.
+highlighting, PowerShell (PSReadLine colors), Git Bash prompt (`PROMPT_COLOR_*`
+in `windows/gitbash/.config/gitbash/prompt.sh`).
 (tmux and waybar still use `#0d1117` as their background.)
 
 | Role | Hex |
@@ -295,7 +366,7 @@ Ideas not set up yet. Anything added should follow the deutan rules above.
 - [ ] dust, duf: readable `du` / `df`.
 
 **Repo**
-- [x] Bootstrap script: `bootstrap.sh` installs `packages/*.txt` (pacman + yay),
+- [x] Bootstrap script: `linux/bootstrap.sh` installs `linux/packages/*.txt` (pacman + yay),
       then stows.
 - [ ] Pre-commit check for secrets / runtime state (Stow folding lets apps
       write straight into the repo).

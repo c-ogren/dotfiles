@@ -1,0 +1,33 @@
+# Windows. Identity, delta and merge settings are shared:
+# common/git/.config/git/common.gitconfig. Linked to ~/.gitconfig by
+# windows/install.ps1.
+[include]
+	path = ~/.config/git/common.gitconfig
+
+[core]
+	editor = nvim
+	# delta is installed here, so no sh fallback wrapper.
+	pager = delta
+	# Git for Windows' built-in file watcher + cached untracked scan:
+	# makes `git status` (and the prompts) fast in big repos.
+	fsmonitor = true
+	untrackedCache = true
+	# Windows OpenSSH, so git (from Git Bash, pwsh, nvim, lazygit) uses
+	# the Windows ssh-agent service and its saved keys.
+	sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+[interactive]
+	diffFilter = delta --color-only
+
+# Git Credential Manager holds the GitHub login on Windows.
+[credential "https://github.com"]
+	helper =
+	helper = manager
+[credential "https://gist.github.com"]
+	helper =
+	helper = manager
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true

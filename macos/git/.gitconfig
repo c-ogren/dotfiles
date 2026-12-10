@@ -1,0 +1,5 @@
+# macOS. Identity, delta and merge settings are shared:
+# common/git/.config/git/common.gitconfig. Add Mac-only settings
+# (pager, credential helper) below the include so they win.
+[include]
+	path = ~/.config/git/common.gitconfig
