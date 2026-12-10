@@ -46,7 +46,6 @@ fastfetch
 fd
 firefox
 firefox-developer-edition
-flatpak
 fnm
 foremost
 fwupd
