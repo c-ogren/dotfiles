@@ -15,9 +15,11 @@ hl.window_rule({
 		500,
 	},
 
+	-- Top left, 20 px from the edge and from the bottom of waybar (36 px tall,
+	-- at the top). Hyprland would push y=20 down to touch the bar.
 	move = {
 		20,
-		20,
+		56,
 	},
 
 	-- Solid red border so the monitor overlays stand out from regular windows.

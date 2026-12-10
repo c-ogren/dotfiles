@@ -57,8 +57,8 @@ hl.config({
 		-- Don't pass the focusing click through to the window.
 		swallow_focus_click = true,
 		-- Defaults (600ms / 25Hz) make held keys feel sluggish.
-		repeat_delay = 250,
-		repeat_rate = 40,
+		repeat_delay = 200,
+		repeat_rate = 50,
 	},
 
 	cursor = {

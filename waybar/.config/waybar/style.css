@@ -4,9 +4,8 @@
 }
 
 window#waybar {
-  background: rgba(13, 17, 23, 0.94);
+  background: rgba(13, 17, 23, 0.80);
   color: #e6edf3;
-  border-top: 1px solid rgba(83, 155, 245, 0.65);
 }
 
 #window,

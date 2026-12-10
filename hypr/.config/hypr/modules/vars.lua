@@ -36,9 +36,11 @@ local machine = (chassis_is_portable() or has_battery()) and "laptop" or "deskto
 
 -- The laptop uses foot: it draws on the CPU, so keystrokes show up much sooner
 -- than in Ghostty on the laptop's 4K Intel iGPU. The desktop keeps Ghostty.
+-- footclient opens its windows in one shared foot server (started in
+-- laptop.lua), so new windows appear at once and share the loaded fonts.
 -- class_flag sets the window class that window rules match (sysmonitor).
 local terminals = {
-	laptop = { cmd = "foot", class_flag = "--app-id" },
+	laptop = { cmd = "footclient", class_flag = "--app-id" },
 	desktop = { cmd = "ghostty", class_flag = "--class" },
 }
 

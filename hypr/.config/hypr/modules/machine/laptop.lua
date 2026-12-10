@@ -68,3 +68,15 @@ hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "al
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
+
+--------------------------------------------------
+-- foot server (footclient is the laptop's terminal, see vars.lua)
+--------------------------------------------------
+-- foot ships foot-server.socket: systemd listens on the socket and starts
+-- the server on the first footclient, and again if the server ever exits.
+-- Starting it here, after handing systemd this session's WAYLAND_DISPLAY,
+-- works at every login without enabling anything outside the dotfiles.
+
+hl.on("hyprland.start", function()
+	hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY && systemctl --user start foot-server.socket")
+end)

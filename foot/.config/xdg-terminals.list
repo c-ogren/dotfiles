@@ -2,5 +2,6 @@
 # Thunar, ...) use it to run "Terminal=true" apps, e.g. nvim for text files.
 # xdg-terminal-exec is only installed on the laptop (packages/laptop.txt); on
 # the desktop this file is unused and GLib falls back to Ghostty by itself.
+footclient.desktop
 foot.desktop
 com.mitchellh.ghostty.desktop

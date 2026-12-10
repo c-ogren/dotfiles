@@ -1,3 +1,8 @@
+# Startup timer: the "started in N ms" line before the first prompt (section
+# 15) counts from here.
+zmodload zsh/datetime
+typeset -g _zshrc_t0=$EPOCHREALTIME
+
 # ============================================================
 # 1. Shell Environment
 # ============================================================
@@ -213,7 +218,10 @@ alias gl='git log --oneline --graph --decorate'
 
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
-(( $+commands[mise] )) && eval "$(mise activate zsh)"
+# Shims mode: mise's tools are on PATH through ~/.local/share/mise/shims, so no
+# `mise hook-env` (~17 ms) runs before every prompt. Each tool launch costs
+# ~14 ms more instead. If a tool goes missing, `mise reshim` rebuilds them.
+(( $+commands[mise] )) && eval "$(mise activate zsh --shims)"
 
 if (( $+commands[keychain] )) && [[ -f "$HOME/.ssh/id_ed25519" ]]; then
     # keychain costs ~170ms per shell; reuse its saved agent env and only
@@ -394,3 +402,20 @@ ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#C69026'
 
 ZSH_HIGHLIGHT_STYLES[redirection]='fg=#56D4DD'
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#E5534B,bold'
+
+
+# ============================================================
+# 15. Startup Time
+# ============================================================
+
+# Runs once, just before the first prompt and after the plugins' own
+# first-prompt work, then removes itself.
+_zshrc_report_startup() {
+    add-zsh-hook -d precmd _zshrc_report_startup
+    local ms
+    printf -v ms '%.0f' $(( (EPOCHREALTIME - _zshrc_t0) * 1000 ))
+    print -P "%F{8}started in ${ms} ms%f"
+    unset _zshrc_t0
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _zshrc_report_startup

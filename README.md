@@ -16,7 +16,7 @@ zsh/.zshrc                   ->  ~/.zshrc
 | Area | Packages |
 |---|---|
 | Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether the firmware reports a laptop chassis (or there's a battery), with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere), `wallpaper` (static `~/wallpaper/wallpaper.png`: the laptop's wallpaper, the desktop's fallback) |
-| Terminal / shell | `foot` (laptop), `ghostty` (desktop), `zsh`, `starship`, `tmux`, `zellij`, `bat` |
+| Terminal / shell | `foot` in server mode (laptop), `ghostty` (desktop), `zsh`, `starship`, `tmux`, `zellij`, `bat` |
 | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
 | Dev tools | `git` (+ git-delta), `claude` (Claude Code theme), `mise`, `lazygit`, `lazydocker`, `posting` |
 | Session env | `environment` (systemd `environment.d`: `EDITOR`, `PATH`) |
