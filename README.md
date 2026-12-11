@@ -39,7 +39,7 @@ helper. OS checks that are small enough stay inline (`has("win32")` in
 
 | OS | Area | Packages |
 |---|---|---|
-| all | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`) |
+| all | Editor | `nvim` (single `init.lua`, lazy.nvim, pinned via `lazy-lock.json`; keymap cheat sheet in `cheatsheet.html`, also at https://c-ogren.github.io/dotfiles/) |
 | all | Shell / dev tools | `starship`, `git` (+ git-delta), `bat`, `glow`, `lazygit`, `mise`, `fastfetch`, `claude` (Claude Code theme) |
 | Linux | Desktop | `hypr` (Hyprland Lua config + hyprlock + hypridle; `modules/machine/laptop.lua` or `desktop.lua` loaded depending on whether the firmware reports a laptop chassis (or there's a battery), with eye candy on the desktop only), `waybar`, `rofi`, `udiskie`, `firefox` (`user.js`: Nerd Font everywhere), `wallpaper` (static `~/wallpaper/wallpaper.png`: the laptop's wallpaper, the desktop's fallback) |
 | Linux | Terminal / shell | `foot` in server mode (laptop), `ghostty` (desktop), `zsh`, `tmux`, `zellij` |

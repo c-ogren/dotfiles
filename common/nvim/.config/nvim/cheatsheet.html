@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neovim cheat sheet</title>
+<!--
+  Keymap cheat sheet for common/nvim/.config/nvim/init.lua.
+  Edit the HABITS and SECTIONS lists in the script at the bottom; the page
+  is built from them. Keys use Neovim's notation, the same as init.lua:
+  "<leader>ff", "<C-h>", "gd", "ys{motion}{char}", ":Command".
+
+  Colours: GitHub Dark, deutan rules (README "Palette"). Blue = primary,
+  gold = attention (always with a ◆ or ⚠ symbol and words), no red vs green.
+  Nothing is told apart by colour alone.
+-->
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --overlay: #21262d;
+    --selection: #30363d;
+    --line: #484f58;
+    --fg: #c9d1d9;
+    --fg-muted: #8b949e;
+    --blue: #58a6ff;
+    --blue-deep: #1f6feb;
+    --blue-light: #79c0ff;
+    --gold: #e3b341;
+    --gold-bg: #4a3d10;
+    --mono: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.45 var(--sans);
+  }
+
+  code {
+    font: 0.92em var(--mono);
+    color: var(--blue-light);
+    background: var(--overlay);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* Header: title and search */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--selection);
+  }
+  .bar {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 650; }
+  h1 span { color: var(--blue); }
+  .search {
+    flex: 1 1 320px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--selection);
+    border-radius: 8px;
+    padding: 0 12px;
+  }
+  .search:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.35);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--fg);
+    font: inherit;
+    padding: 9px 0;
+  }
+  .search input::placeholder { color: var(--fg-muted); }
+  .count { color: var(--fg-muted); font-size: 13px; white-space: nowrap; }
+
+  main { max-width: 1500px; margin: 0 auto; padding: 18px 24px 48px; }
+
+  /* How to read the keys */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    align-items: center;
+    color: var(--fg-muted);
+    font-size: 13.5px;
+    margin-bottom: 22px;
+  }
+  .legend > span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Key caps */
+  kbd {
+    display: inline-block;
+    min-width: 24px;
+    padding: 4px 7px;
+    font: 600 13px/1 var(--mono);
+    color: var(--fg);
+    text-align: center;
+    white-space: nowrap;
+    background: var(--overlay);
+    border: 1px solid var(--selection);
+    border-bottom: 2px solid var(--line);
+    border-radius: 5px;
+  }
+  kbd.leader {
+    color: var(--blue-light);
+    background: rgba(31, 111, 235, 0.16);
+    border-color: var(--blue-deep);
+  }
+  .ph {
+    font: italic 13px/1 var(--mono);
+    color: var(--fg-muted);
+    border: 1px dashed var(--line);
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+  .cmd {
+    font: 600 13px/1 var(--mono);
+    color: var(--blue-light);
+    background: var(--overlay);
+    border: 1px solid var(--selection);
+    border-radius: 5px;
+    padding: 4px 7px;
+  }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .sep { color: var(--fg-muted); font-size: 12.5px; margin: 0 3px; }
+
+  /* Habits: the IntelliJ keys at the top */
+  .habits h2, .group-title {
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 0 0 10px;
+  }
+  .habit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 12px;
+  }
+  .habit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--selection);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .habit .what { font-weight: 600; font-size: 15px; }
+  .habit kbd { font-size: 15px; padding: 6px 9px; }
+  .habit .ij { color: var(--fg-muted); font-size: 12.5px; }
+  .habit .ij b { font: 500 13px var(--mono); color: var(--fg); }
+  .habit .hint { color: var(--fg-muted); font-size: 12.5px; }
+
+  /* Sections */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-top: 30px;
+  }
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--selection);
+    border-radius: 10px;
+    padding: 14px 16px 8px;
+  }
+  section.card h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--blue);
+  }
+  .note { color: var(--fg-muted); font-size: 13px; margin: 0 0 8px; }
+
+  .rows {
+    display: grid;
+    grid-template-columns: fit-content(15rem) 1fr auto;
+    column-gap: 14px;
+  }
+  .row { display: contents; }
+  .row > * {
+    padding: 7px 0;
+    border-top: 1px solid var(--overlay);
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .head > * {
+    border-top: 0;
+    padding: 2px 0 4px;
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .desc { gap: 2px 6px; }
+  .ijcol {
+    justify-content: flex-end;
+    font: 12.5px var(--mono);
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+  .head .ijcol { font-family: var(--sans); }
+
+  .badge {
+    font-size: 11.5px;
+    color: var(--fg-muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 7px;
+    white-space: nowrap;
+  }
+  .tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(74, 61, 16, 0.5);
+    border: 1px solid rgba(227, 179, 65, 0.45);
+    border-radius: 999px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .tag::before { content: "◆ "; }
+  .warn { flex-basis: 100%; color: var(--gold); font-size: 12.5px; }
+  .warn::before { content: "⚠ "; }
+
+  mark { background: var(--gold-bg); color: var(--gold); border-radius: 3px; }
+
+  .empty { color: var(--fg-muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--fg-muted); font-size: 12.5px; margin-top: 30px; }
+
+  @media (max-width: 560px) {
+    .bar, main { padding-left: 14px; padding-right: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .rows { grid-template-columns: 1fr; }
+    .head { display: none; }
+    .row > .desc, .row > .ijcol { border-top: 0; padding-top: 0; justify-content: flex-start; }
+  }
+
+  @media print {
+    header { position: static; }
+    .search, .count { display: none; }
+    section.card, .habit { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><span>Neovim</span> cheat sheet</h1>
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search keys (press Shift twice, or /)" aria-label="Search keys">
+    </label>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<main>
+  <div class="legend">
+    <span><kbd class="leader">Space</kbd> is the leader key</span>
+    <span><kbd class="leader">Space</kbd><kbd>f</kbd><kbd>g</kbd> press one after another</span>
+    <span><kbd>Ctrl+H</kbd> hold Ctrl, press H</span>
+    <span><kbd>D</kbd> capital letter = with Shift</span>
+    <span><span class="tag">Rust files</span> only works there</span>
+    <span>Press <kbd class="leader">Space</kbd> and wait: a popup lists every leader key</span>
+  </div>
+
+  <section class="habits" id="habits">
+    <h2>Your IntelliJ keys, in Neovim</h2>
+    <div class="habit-grid" id="habit-grid"></div>
+  </section>
+
+  <div class="grid" id="sections"></div>
+  <p class="empty" id="empty" hidden>No keys match. Try fewer letters, or <kbd class="leader">Space</kbd><kbd>f</kbd><kbd>k</kbd> inside Neovim.</p>
+
+  <footer>
+    Built from <code>common/nvim/.config/nvim/init.lua</code> (Neovim 0.13). Inside Neovim,
+    <kbd class="leader">Space</kbd><kbd>f</kbd><kbd>k</kbd> searches every keymap, including plugin ones.
+  </footer>
+</main>
+
+<noscript><p style="text-align:center">This page needs JavaScript to draw the keys.</p></noscript>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Data. k: keys in Neovim notation (a list is a pair, joined with "/", or
+// alternatives with alt: true). d: what it does (`backticks` = code).
+// ij: the IntelliJ (macOS) key. m: modes other than normal ("v" visual,
+// "i" insert, "t" terminal, "o" after an operator, "c" while searching).
+// only: where it works. warn: a gotcha.
+// ---------------------------------------------------------------------------
+
+const HABITS = [
+  { what: "Search files", ij: "Double ⇧", k: "<leader>ff", hint: "Type part of a file name." },
+  { what: "Search text in all files", ij: "⌘⇧F", k: "<leader>fg", hint: "Live grep across the project." },
+  { what: "Go to definition", ij: "⌘G", k: "gd" },
+  { what: "Find usages", ij: "⌘G on a declaration", k: "<leader>fr", hint: "Then ]r / [r hop between usages in this file." },
+  { what: "Back", ij: "⌘[", k: "<C-h>", hint: "Ctrl+O (built in) does the same." },
+  { what: "Forward", ij: "⌘]", k: "<C-l>", hint: "Ctrl+I (built in) does the same." },
+  { what: "Recent files", ij: "⌘E", k: "<leader>fo" },
+  { what: "Open files (tabs)", ij: "⌃⇥", k: "<leader>fb", hint: "Shift+L / Shift+H cycle through them." },
+  { what: "Go to symbol", ij: "⌘⌥O", k: "<leader>fS", hint: "Whole project. Space f s is this file." },
+  { what: "Go to implementation", ij: "⌘⌥B", k: "gi" },
+  { what: "Rename", ij: "⇧F6", k: "<leader>rn" },
+  { what: "Quick fix / context actions", ij: "⌥↩", k: "<leader>ca" },
+  { what: "Documentation", ij: "F1", k: "K", hint: "Press K again to jump into the popup." },
+  { what: "Comment line", ij: "⌘/", k: "gcc", hint: "In visual mode: gc." },
+  { what: "Reformat file", ij: "⌘⌥L", k: "<leader>fm", hint: "Also runs on every save." },
+  { what: "Next / previous error", ij: "F2 · ⇧F2", k: ["]d", "[d"] },
+  { what: "Extend selection", ij: "⌥↑ · ⌥↓", k: "van", hint: "Keep pressing an to grow, in to shrink." },
+  { what: "Find action", ij: "⌘⇧A", k: "<leader>fk", hint: "Searches every keymap by name." },
+];
+
+const SECTIONS = [
+  {
+    title: "Search",
+    note: "Telescope pickers. Type to filter, Enter to open.",
+    rows: [
+      { k: "<leader>ff", d: "Find files by name", ij: "⇧⇧ · ⌘⇧O" },
+      { k: "<leader>fg", d: "Search text in every file (live grep)", ij: "⌘⇧F" },
+      { k: "<leader>fw", d: "Search for the word under the cursor" },
+      { k: "<leader>fo", d: "Recent files", ij: "⌘E" },
+      { k: "<leader>fb", d: "Open buffers (your open files)", ij: "⌃⇥" },
+      { k: "<leader>fs", d: "Symbols in this file", ij: "⌘F12" },
+      { k: "<leader>fS", d: "Symbols in the whole project", ij: "⌘⌥O" },
+      { k: "<leader>fr", d: "Usages of the symbol under the cursor", ij: "⌥F7" },
+      { k: "<leader>fd", d: "Problems (errors and warnings)", ij: "⌘6" },
+      { k: "<leader>fk", d: "Search your keymaps", ij: "⌘⇧A" },
+      { k: "<leader>fh", d: "Search Neovim's help" },
+      { k: "<leader>fc", d: "Reopen the last picker where you left it" },
+      { k: ":TodoTelescope", d: "Search TODO, FIXME and NOTE comments" },
+    ],
+  },
+  {
+    title: "Code navigation",
+    note: "Needs a language server for the file (shown in the status line).",
+    rows: [
+      { k: "gd", d: "Go to definition", ij: "⌘G" },
+      { k: "gD", d: "Go to declaration (e.g. a C header)" },
+      { k: ["gi", "gri"], alt: true, d: "Go to implementation", ij: "⌘⌥B" },
+      { k: "grt", d: "Go to type definition" },
+      { k: "<leader>fr", d: "Usages, in a picker", ij: "⌥F7" },
+      { k: "grr", d: "Usages, in the quickfix list (step with `]q` / `[q`)" },
+      { k: ["]r", "[r"], d: "Next / previous usage of this symbol in the file" },
+      { k: "<leader>xr", d: "Definitions and usages in a side panel (Trouble)" },
+      { k: "K", d: "Documentation popup", ij: "F1" },
+      { k: "<C-k>", d: "Parameter hints", ij: "⌘P" },
+      { k: "<C-s>", m: "i", d: "Parameter hints while typing", ij: "⌘P" },
+      { k: "gO", d: "Outline of this file, in the location list", ij: "⌘F12" },
+      { k: ["<C-h>", "<C-o>"], alt: true, d: "Back to where you were", ij: "⌘[" },
+      { k: ["<C-l>", "<C-i>"], alt: true, d: "Forward again", ij: "⌘]" },
+      { k: "gx", d: "Open the link or file path under the cursor" },
+    ],
+  },
+  {
+    title: "Refactor and format",
+    rows: [
+      { k: ["<leader>rn", "grn"], alt: true, d: "Rename symbol everywhere", ij: "⇧F6" },
+      { k: ["<leader>ca", "gra"], alt: true, d: "Code actions and quick fixes", ij: "⌥↩" },
+      { k: "<leader>fm", d: "Format the file (also happens on save)", ij: "⌘⌥L" },
+      { k: "gcc", d: "Comment or uncomment the line", ij: "⌘/" },
+      { k: "gc{motion}", d: "Comment over a motion: `gcip` = paragraph", ij: "⌘/" },
+      { k: "gc", m: "v", d: "Comment the selection", ij: "⌘/" },
+    ],
+  },
+  {
+    title: "Problems",
+    note: "Errors and warnings. Each kind has its own icon in the gutter.",
+    rows: [
+      { k: ["]d", "[d"], d: "Next / previous problem, with its message", ij: "F2 · ⇧F2" },
+      { k: ["]D", "[D"], d: "Last / first problem in the file" },
+      { k: ["<leader>e", "<C-w>d"], alt: true, d: "Show the problem under the cursor" },
+      { k: "<leader>xx", d: "Problems panel, whole project (Trouble)", ij: "⌘6" },
+      { k: "<leader>xX", d: "Problems panel, this file only" },
+      { k: "<leader>xs", d: "Symbols panel (file structure)", ij: "⌘7" },
+      { k: "<leader>xq", d: "Quickfix list, in a panel" },
+      { k: "<leader>xl", d: "Location list, in a panel" },
+      { k: "<leader>xd", d: "Put this file's problems in the location list" },
+      { k: ["]q", "[q"], d: "Next / previous item in the quickfix list" },
+      { k: "<CR>", only: "in a Trouble panel", d: "Jump to the item" },
+      { k: "?", only: "in a Trouble panel", d: "List the panel's keys" },
+    ],
+  },
+  {
+    title: "Editing",
+    rows: [
+      { k: "<leader>w", d: "Save", ij: "⌘S" },
+      { k: "u", d: "Undo", ij: "⌘Z" },
+      { k: "<C-r>", d: "Redo", ij: "⌘⇧Z" },
+      { k: ".", d: "Repeat the last change" },
+      { k: ["J", "K"], m: "v", d: "Move the selected lines down / up", ij: "⌥⇧↓ · ⌥⇧↑" },
+      { k: ["<", ">"], m: "v", d: "Indent left / right, keeping the selection", ij: "⇧⇥ · ⇥" },
+      { k: "<leader>y{motion}", d: "Copy to the system clipboard: `Space y y` = line", ij: "⌘C" },
+      { k: "<leader>y", m: "v", d: "Copy the selection to the system clipboard", ij: "⌘C" },
+      { k: "<leader>p", m: "v", d: "Paste over the selection and keep what you copied", ij: "⌘V" },
+      { k: ["[<Space>", "]<Space>"], d: "Add a blank line above / below" },
+      { k: "/", d: "Search in this file", ij: "⌘F" },
+      { k: ["n", "N"], d: "Next / previous match, centred on screen" },
+      { k: "<leader><Space>", d: "Clear the search highlight" },
+      { k: ":{number}<CR>", d: "Go to line: `:42` then Enter", ij: "⌘L" },
+    ],
+  },
+  {
+    title: "Selection and jumping",
+    note: "Flash labels targets with letters: press the letter to jump there.",
+    rows: [
+      { k: "s", m: "vo", d: "Jump anywhere on screen: type 1–2 letters, then the label" },
+      { k: "S", m: "o", d: "Select a whole block (function, argument…) by its label" },
+      { k: ["an", "in"], m: "vo", d: "Grow / shrink the selection by syntax node", ij: "⌥↑ · ⌥↓" },
+      { k: ["]n", "[n"], m: "v", d: "Select the next / previous syntax node" },
+      { k: ["]N", "[N"], m: "v", d: "Select the next / previous sibling node" },
+      { k: "r", m: "o", d: "Act on text elsewhere without moving: `yr`, jump, then a motion" },
+      { k: "R", m: "vo", d: "Pick a syntax block from a search" },
+      { k: "<C-s>", m: "c", d: "Turn Flash labels on / off while searching with `/`" },
+      { k: ["f", "t"], d: "Jump to / just before a character on the line (`F` `T` go back; `;` `,` repeat)" },
+      { k: ["<C-d>", "<C-u>"], d: "Half a page down / up, centred" },
+    ],
+  },
+  {
+    title: "Surround",
+    note: "Quotes, brackets and tags around text (nvim-surround).",
+    rows: [
+      { k: "ys{motion}{char}", d: "Add: `ysiw\"` wraps a word in quotes" },
+      { k: "yss{char}", d: "Wrap the whole line" },
+      { k: "ds{char}", d: "Delete: `ds\"` removes the quotes" },
+      { k: "cs{old}{new}", d: "Change: `cs\"'` swaps double quotes for single" },
+      { k: "S{char}", m: "v", d: "Wrap the selection" },
+      { k: "<C-g>s", m: "i", d: "Add a pair around the cursor" },
+      { k: ["yS{motion}{char}", "ySS{char}", "cS{old}{new}"], d: "Add / wrap line / change, with the pair on lines of its own" },
+      { k: "gS{char}", m: "v", d: "Wrap the selection, with the pair on lines of its own" },
+      { k: "<C-g>S", m: "i", d: "Add a pair around the cursor, on lines of its own" },
+    ],
+  },
+  {
+    title: "Git",
+    only: "files in a git repo",
+    note: "A hunk is one block of changed lines. Gutter: + added, ~ changed, _ deleted.",
+    rows: [
+      { k: ["]c", "[c"], d: "Next / previous change", ij: "⌃⌥⇧↓ · ⌃⌥⇧↑" },
+      { k: "<leader>gp", d: "Preview the change" },
+      { k: "<leader>gs", d: "Stage the change" },
+      { k: "<leader>gr", d: "Undo the change (reset the hunk)", ij: "⌘⌥Z" },
+      { k: "<leader>gb", d: "Blame this line", ij: "Annotate" },
+      { k: "<leader>gd", d: "Diff this file against the index" },
+    ],
+  },
+  {
+    title: "Files",
+    rows: [
+      { k: "<leader>n", d: "File tree, open / close", ij: "⌘1" },
+      { k: "-", d: "Open the file's folder as editable text (Oil)" },
+      { k: "<leader>bd", d: "Close the buffer, keep the window", ij: "⌘W" },
+      { k: ["<S-l>", "<S-h>"], d: "Next / previous buffer", ij: "⌘⇧] · ⌘⇧[" },
+      { k: ["<leader>h", "<leader>j", "<leader>k", "<leader>l"], d: "Move to the window left / below / above / right" },
+      { k: "<leader>qs", d: "Restore the last session for this folder" },
+    ],
+  },
+  {
+    title: "Run, debug and terminal",
+    rows: [
+      { k: "<leader>cr", only: "C and Rust files", d: "Save, compile and run: `cargo run` in a Cargo project", ij: "⌃R" },
+      { k: "<leader>rr", only: "Rust files", d: "Pick a runnable (binary, test, example)" },
+      { k: "<leader>rd", only: "Rust files", d: "Pick a debuggable" },
+      { k: "<leader>rm", only: "Rust files", d: "Expand the macro under the cursor" },
+      { k: "K", only: "Rust files", d: "Documentation with actions (run, debug, go to)" },
+      { k: "<leader>tc", d: "Type-check the whole TypeScript project" },
+      { k: "<leader>db", d: "Toggle a breakpoint", ij: "⌘F8" },
+      { k: "<leader>dc", d: "Start or continue debugging", ij: "⌃D · ⌘⌥R" },
+      { k: "<leader>do", d: "Step over", ij: "F8" },
+      { k: "<leader>di", d: "Step into", ij: "F7" },
+      { k: "<leader>dO", d: "Step out", ij: "⇧F8" },
+      { k: "<leader>du", d: "Debugger panels, open / close", ij: "⌘5" },
+      { k: "<leader>tt", d: "Terminal at the bottom", ij: "⌥F12" },
+      { k: "<Esc>", m: "t", d: "Leave terminal typing, so you can scroll and copy" },
+    ],
+  },
+  {
+    title: "Completion menu",
+    note: "Insert mode, while the suggestion list is open.",
+    rows: [
+      { k: "<C-Space>", m: "i", d: "Open the menu", ij: "⌃Space" },
+      { k: ["<C-n>", "<C-p>"], m: "i", d: "Next / previous suggestion (or ↓ / ↑)" },
+      { k: "<CR>", m: "i", d: "Accept (the first suggestion if none is picked)", ij: "↩" },
+      { k: "<C-y>", m: "i", d: "Accept the highlighted suggestion only" },
+      { k: "<C-e>", m: "i", d: "Close the menu", ij: "Esc" },
+    ],
+  },
+  {
+    title: "Inside a picker",
+    only: "Telescope",
+    rows: [
+      { k: ["<C-n>", "<C-p>"], d: "Next / previous result (or ↓ / ↑)" },
+      { k: "<CR>", d: "Open" },
+      { k: ["<C-v>", "<C-x>"], d: "Open in a vertical / horizontal split" },
+      { k: "<C-t>", d: "Open in a new tab" },
+      { k: ["<C-u>", "<C-d>"], d: "Scroll the preview up / down" },
+      { k: "<Tab>", d: "Mark a result (pick several)" },
+      { k: "<C-q>", d: "Send all results to the quickfix list" },
+      { k: "<M-q>", d: "Send the marked results to the quickfix list" },
+      { k: "<C-/>", d: "List the picker's keys" },
+      { k: "<Esc>", d: "Move with j / k; Esc again closes" },
+      { k: "<C-c>", d: "Close" },
+    ],
+  },
+  {
+    title: "Inside the file tree",
+    only: "nvim-tree",
+    rows: [
+      { k: ["<CR>", "o"], alt: true, d: "Open" },
+      { k: "<Tab>", d: "Preview, keeping the tree focused" },
+      { k: ["<C-v>", "<C-x>"], d: "Open in a vertical / horizontal split" },
+      { k: "a", d: "New file (end the name with / for a folder)" },
+      { k: "r", d: "Rename" },
+      { k: "d", d: "Delete" },
+      { k: "D", d: "Move to the trash" },
+      { k: ["x", "c", "p"], d: "Cut / copy / paste" },
+      { k: ["y", "Y", "gy"], d: "Copy the name / relative path / absolute path" },
+      { k: "H", d: "Show / hide dotfiles" },
+      { k: "I", d: "Show / hide git-ignored files" },
+      { k: "f", d: "Filter by name" },
+      { k: ["W", "E"], d: "Collapse / expand everything" },
+      { k: ["-", "<BS>"], d: "Up a folder / close this folder" },
+      { k: ["]c", "[c"], d: "Next / previous changed file" },
+      { k: "g?", d: "List every key" },
+      { k: "q", d: "Close the tree" },
+    ],
+  },
+  {
+    title: "Inside Oil",
+    only: "Oil",
+    note: "The folder is a text buffer: edit a name to rename, delete a line to delete, then :w to apply.",
+    rows: [
+      { k: "<CR>", d: "Open" },
+      { k: "-", d: "Parent folder" },
+      { k: "_", d: "Back to the project folder" },
+      { k: "g.", d: "Show / hide hidden files" },
+      { k: "<C-p>", d: "Preview" },
+      { k: "<C-s>", d: "Open in a vertical split" },
+      { k: "<C-h>", d: "Open in a horizontal split", warn: "Here Ctrl+H is not Back. Use Ctrl+O." },
+      { k: "<C-l>", d: "Refresh", warn: "Here Ctrl+L is not Forward. Use Ctrl+I." },
+      { k: "<C-t>", d: "Open in a new tab" },
+      { k: "<C-c>", d: "Close Oil" },
+      { k: "g?", d: "List every key" },
+    ],
+  },
+  {
+    title: "Strudel",
+    only: "machines with ~/dev/strudel-play.nvim",
+    rows: [
+      { k: "<leader>sp", d: "Play, or update what's playing" },
+      { k: "<leader>ss", d: "Stop" },
+      { k: "<leader>sq", d: "Quit the audio engine" },
+    ],
+  },
+  {
+    title: "Other",
+    rows: [
+      { k: "<leader>", d: "Wait a moment: a popup lists every leader key" },
+      { k: "<leader>uh", d: "Notification history" },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+const NAMES = {
+  "<leader>": "Space", "<cr>": "Enter", "<esc>": "Esc", "<tab>": "Tab",
+  "<bs>": "Backspace", "<space>": "Space", "<up>": "↑", "<down>": "↓", "<lt>": "<",
+};
+const MODS = { c: "Ctrl", m: "Alt", s: "Shift" };
+const MODE_NAMES = {
+  v: "visual", i: "insert", t: "terminal", o: "after an operator", c: "searching",
+};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// "<leader>fg" -> ["<leader>", "f", "g"]; "ys{motion}" -> ["y", "s", "{motion}"]
+function tokens(lhs) {
+  const out = [];
+  let i = 0;
+  while (i < lhs.length) {
+    const close = { "<": ">", "{": "}" }[lhs[i]];
+    if (close) {
+      const j = lhs.indexOf(close, i + 1);
+      if (j > i + 1 && !lhs.slice(i + 1, j).includes(lhs[i])) {
+        out.push(lhs.slice(i, j + 1));
+        i = j + 1;
+        continue;
+      }
+    }
+    out.push(lhs[i]);
+    i++;
+  }
+  return out;
+}
+
+function capLabel(tok) {
+  const low = tok.toLowerCase();
+  if (NAMES[low]) return NAMES[low];
+  const m = tok.match(/^<([cms])-(.+)>$/i);
+  if (m) {
+    const key = NAMES["<" + m[2].toLowerCase() + ">"] || (m[2].length === 1 ? m[2].toUpperCase() : m[2]);
+    return MODS[m[1].toLowerCase()] + "+" + key;
+  }
+  return tok;
+}
+
+function renderKeys(k, alt) {
+  const box = el("span", "keys");
+  const list = Array.isArray(k) ? k : [k];
+  const words = [];
+  list.forEach((lhs, n) => {
+    if (n) box.append(el("span", "sep", alt ? "or" : "/"));
+    if (lhs.startsWith(":") && !lhs.includes("{")) {
+      box.append(el("span", "cmd", lhs));
+      words.push(lhs);
+      return;
+    }
+    for (const tok of tokens(lhs)) {
+      if (tok.startsWith("{") && tok.length > 2) {
+        box.append(el("span", "ph", tok.slice(1, -1)));
+        words.push(tok.slice(1, -1));
+      } else if (tok.startsWith(":")) {
+        box.append(el("span", "cmd", tok));
+        words.push(tok);
+      } else {
+        const label = capLabel(tok);
+        box.append(el("kbd", tok.toLowerCase() === "<leader>" ? "leader" : "", label));
+        words.push(label);
+      }
+    }
+  });
+  return { node: box, text: list.join(" ") + " " + words.join(" ") + " " + words.join("") };
+}
+
+// Text with `code` spans.
+function renderText(parent, text) {
+  text.split("`").forEach((part, n) => {
+    if (part) parent.append(n % 2 ? el("code", "", part) : document.createTextNode(part));
+  });
+}
+
+const searchable = [];
+
+function renderHabits() {
+  const grid = document.getElementById("habit-grid");
+  for (const h of HABITS) {
+    const card = el("div", "habit");
+    card.append(el("div", "what", h.what));
+    const keys = renderKeys(h.k);
+    card.append(keys.node);
+    const ij = el("div", "ij", "IntelliJ ");
+    ij.append(el("b", "", h.ij));
+    card.append(ij);
+    if (h.hint) card.append(el("div", "hint", h.hint));
+    grid.append(card);
+    searchable.push({ node: card, text: [h.what, h.ij, h.hint || "", keys.text].join(" ").toLowerCase() });
+  }
+}
+
+function renderSections() {
+  const root = document.getElementById("sections");
+  for (const s of SECTIONS) {
+    const card = el("section", "card");
+    const h2 = el("h2", "", s.title);
+    if (s.only) h2.append(el("span", "tag", s.only));
+    card.append(h2);
+    if (s.note) card.append(el("p", "note", s.note));
+
+    const rows = el("div", "rows");
+    const head = el("div", "row head");
+    head.append(el("div", "", "Keys"), el("div", "", "What it does"), el("div", "ijcol", "IntelliJ"));
+    rows.append(head);
+
+    const items = [];
+    for (const r of s.rows) {
+      const row = el("div", "row");
+      const keys = renderKeys(r.k, r.alt);
+      const kc = el("div", "");
+      kc.append(keys.node);
+      const dc = el("div", "desc");
+      const span = el("span");
+      renderText(span, r.d);
+      dc.append(span);
+      for (const m of r.m || "") {
+        if (MODE_NAMES[m]) dc.append(el("span", "badge", MODE_NAMES[m]));
+      }
+      if (r.only) dc.append(el("span", "tag", r.only));
+      if (r.warn) dc.append(el("span", "warn", r.warn));
+      const ic = el("div", "ijcol", r.ij || "");
+      if (r.ij) ic.title = "IntelliJ";
+      row.append(kc, dc, ic);
+      rows.append(row);
+      const text = [s.title, s.only || "", r.d, r.ij || "", r.only || "", r.warn || "", keys.text,
+        [...(r.m || "")].map((m) => MODE_NAMES[m] || "").join(" ")].join(" ").toLowerCase();
+      items.push({ node: row, text });
+    }
+    card.append(rows);
+    root.append(card);
+    searchable.push({ section: card, title: (s.title + " " + (s.only || "")).toLowerCase(), items });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
+
+const input = document.getElementById("q");
+const count = document.getElementById("count");
+
+function filter() {
+  // "space f g" or "ctrl+h" must match as typed; plain words ("git stage")
+  // may match anywhere in the row, in any order.
+  const full = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+  const words = full ? full.split(" ") : [];
+  const loose = words.every((w) => w.length > 1);
+  const hit = (text) => text.includes(full) || (loose && words.every((w) => text.includes(w)));
+  let shown = 0;
+  let total = 0;
+  let habitsShown = 0;
+  for (const entry of searchable) {
+    if (entry.items) {
+      const all = words.length === 0 || hit(entry.title);
+      let any = false;
+      for (const item of entry.items) {
+        const ok = all || hit(item.text);
+        item.node.hidden = !ok;
+        any = any || ok;
+        total++;
+        if (ok) shown++;
+      }
+      entry.section.hidden = !any;
+    } else {
+      const ok = words.length === 0 || hit(entry.text);
+      entry.node.hidden = !ok;
+      if (ok) habitsShown++;
+    }
+  }
+  document.getElementById("habits").hidden = habitsShown === 0;
+  document.getElementById("empty").hidden = shown + habitsShown > 0;
+  count.textContent = words.length ? `${shown} of ${total} keys` : `${total} keys`;
+}
+
+input.addEventListener("input", filter);
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    input.value = "";
+    filter();
+    input.blur();
+  }
+});
+
+// Shift twice focuses the search, like IntelliJ's Search Everywhere.
+let lastShift = 0;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Shift") {
+    if (e.repeat) return;
+    const now = performance.now();
+    if (now - lastShift < 400) {
+      input.focus();
+      input.select();
+      lastShift = 0;
+    } else {
+      lastShift = now;
+    }
+    return;
+  }
+  lastShift = 0;
+  if (e.key === "/" && document.activeElement !== input) {
+    e.preventDefault();
+    input.focus();
+  }
+});
+
+renderHabits();
+renderSections();
+const startQuery = new URLSearchParams(location.search).get("q");
+if (startQuery) input.value = startQuery;
+filter();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+# Publishes the Neovim cheat sheet to GitHub Pages:
+#   https://c-ogren.github.io/dotfiles/
+# Only common/nvim/.config/nvim/cheatsheet.html is published (as index.html),
+# not the rest of the repo. Needs Pages turned on with "GitHub Actions" as
+# its source (Settings > Pages).
+name: Cheat sheet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - common/nvim/.config/nvim/cheatsheet.html
+      - .github/workflows/cheatsheet.yml
+  # "Run workflow" button on the Actions tab, or: gh workflow run cheatsheet.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A newer push waits instead of cancelling a
+# deployment halfway through.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the site
+        run: |
+          mkdir site
+          cp common/nvim/.config/nvim/cheatsheet.html site/index.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -25,3 +25,14 @@ Dotfiles for an Arch + Hyprland desktop/laptop, a Windows PC, and a Mac (see
   things before adding keys.
 - After visual changes (waybar, colors, fonts, lock screen), take a screenshot
   with `grim` and look at it, or say plainly that it wasn't visually checked.
+
+## Neovim
+
+- `common/nvim/.config/nvim/cheatsheet.html` lists every keymap, with the
+  user's IntelliJ habits at the top. When a keymap is added, changed or
+  removed (in `init.lua`, a plugin's `keys`, or a new plugin's defaults),
+  update the `HABITS` / `SECTIONS` data in that file in the same change.
+  Its colours follow the README's deutan rules.
+- Pushing a change to it to `main` publishes it at
+  https://c-ogren.github.io/dotfiles/ (`.github/workflows/cheatsheet.yml`).
+  It's public: keep personal details out of it.
